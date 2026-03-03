@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Based Construction Safety Hazard Identification System</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
+
+  /* Login */
+  .login-wrap { min-height: 100vh; background: linear-gradient(135deg, #0f172a, #1e293b); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-box { background: white; border-radius: 16px; padding: 40px; max-width: 520px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,0.25); }
+  .login-icon { width: 64px; height: 64px; background: linear-gradient(135deg, #f59e0b, #ef4444); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 28px; }
+  .login-box h1 { font-size: 22px; font-weight: 700; text-align: center; }
+  .login-box h2 { font-size: 14px; font-weight: 400; color: #64748b; text-align: center; margin-top: 8px; margin-bottom: 32px; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #0f172a, #1e293b); color: white; padding: 20px 24px; }
+  .header-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 14; }
+  .header-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #f59e0b, #ef4444); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .header h1 { font-size: 18px; font-weight: 700; }
+  .header p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  /* Tabs */
+  .tabs { background: white; border-bottom: 1px solid #e2e8f0; }
+  .tabs-inner { max-width: 960px; margin: 0 auto; display: flex; }
+  .tab-btn { padding: 12px 24px; font-size: 14px; font-weight: 600; border: none; background: transparent; cursor: pointer; color: #64748b; border-bottom: 3px solid transparent; }
+  .tab-btn.active { color: #2563eb; border-bottom-color: #2563eb; }
+  .tab-btn.disabled { color: #cbd5e1; cursor: default; }
+
+  /* Content */
+  .content { max-width: 960px; margin: 0 auto; padding: 24px; }
+  .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; border: 1px solid #e2e8f0; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .card h3 span { font-weight: 400; color: #94a3b8; }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 2px solid #e2e8f0; background: #f8fafc; color: #475569; transition: all 0.15s; }
+  .chip:hover { border-color: #93c5fd; }
+  .chip.selected { background: #2563eb; color: white; border-color: #2563eb; }
+
+  /* Form */
+  label { font-size: 13px; font-weight: 600; color: #374151; display: block; margin-bottom: 6px; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 2px solid #e2e8f0; font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #3b82f6; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 16px; }
+  .form-col { flex: 1 1 280px; }
+
+  /* Buttons */
+  .btn-primary { width: 100%; padding: 16px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, #dc2626, #ea580c); color: white; box-shadow: 0 4px 14px rgba(220,38,38,0.3); }
+  .btn-primary:disabled { background: #94a3b8; box-shadow: none; cursor: default; }
+  .btn-secondary { width: 100%; padding: 14px; border-radius: 10px; border: 2px solid #2563eb; background: white; color: #2563eb; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 16px; }
+  .btn-login { flex: 1; padding: 13px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-login:disabled { background: #cbd5e1; cursor: default; }
+  .btn-test { padding: 13px 20px; background: #f1f5f9; color: #475569; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  /* Alerts */
+  .alert-error { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; color: #991b1b; font-size: 13px; }
+  .alert-info { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; color: #0369a1; font-size: 13px; word-break: break-all; }
+  .alert-success { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; color: #166534; font-size: 13px; }
+
+  /* Results */
+  .summary-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+  .risk-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; border-width: 6px; border-style: solid; }
+  .summary-label { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; text-align: center; }
+  .summary-level { font-size: 13px; font-weight: 600; margin-top: 6px; text-align: center; }
+  .tags { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .tag { font-size: 12px; font-weight: 600; background: #f1f5f9; padding: 4px 12px; border-radius: 6px; color: #475569; }
+
+  .dist-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+  .dist-box { flex: 1 1 120px; border-radius: 10px; padding: 14px 16px; text-align: center; border-width: 2px; border-style: solid; }
+  .dist-num { font-size: 28px; font-weight: 800; }
+  .dist-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .hazard-card { border-width: 2px; border-style: solid; border-radius: 10px; padding: 18px; margin-bottom: 12px; }
+  .hazard-name { font-size: 15px; font-weight: 700; }
+  .hazard-badges { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px; }
+  .badge-risk { color: white; }
+  .badge-cat { background: rgba(0,0,0,0.08); color: #374151; font-weight: 500; }
+  .hazard-desc { margin: 10px 0 12px; font-size: 13px; color: #374151; line-height: 1.6; }
+  .mitigation-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .mitigation-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 4px; font-size: 13px; color: #374151; }
+  .mitigation-check { color: #16a34a; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+
+  .rec-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+  .rec-num { background: #2563eb; color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .rec-text { font-size: 14px; color: #374151; line-height: 1.5; }
+
+  .footer-info { background: #f8fafc; border-radius: 10px; padding: 16px; border: 1px solid #e2e8f0; text-align: center; font-size: 12px; color: #94a3b8; }
+  .small-link { font-size: 12px; color: #3b82f6; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <div class="login-icon">⚠️</div>
+    <h1>AI Construction Safety</h1>
+    <h2>Hazard Identification System</h2>
+    <label>Google Gemini API Key</label>
+    <input type="password" id="apiKeyInput" placeholder="Paste your API key here">
+    <p style="margin-top:8px"><a class="small-link" href="https://aistudio.google.com/apikey" target="_blank">Get your free key at aistudio.google.com/apikey</a></p>
+    <div style="display:flex; gap:8px; margin-top:20px;">
+      <button class="btn-test" onclick="testKey()">Test Key</button>
+      <button class="btn-login" id="startBtn" onclick="startApp()">Start Analysis</button>
+    </div>
+    <div id="loginMsg" class="hidden" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="hidden">
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-icon">⚠️</div>
+      <div>
+        <h1>AI-Based Construction Safety Hazard Identification System</h1>
+        <p>Powered by Google Gemini LLM - For Research Purposes</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tabs-inner">
+      <button class="tab-btn active" id="tabInput" onclick="showTab('input')">Site Parameters</button>
+      <button class="tab-btn disabled" id="tabResults" onclick="showTab('results')">Analysis Results</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- INPUT TAB -->
+    <div id="inputTab">
+      <div class="card">
+        <h3>1. Construction Site Type</h3>
+        <div class="chips" id="siteTypeChips"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Active Construction Activities <span>(select all that apply)</span></h3>
+        <div class="chips" id="activityChips"></div>
+      </div>
+
+      <div class="card">
+        <h3>3. Environmental Conditions</h3>
+        <div class="form-row">
+          <div class="form-col">
+            <label>Weather Condition</label>
+            <select id="weatherSelect">
+              <option value="">Select weather</option>
+              <option>Sunny/Clear</option><option>Rainy/Wet</option><option>Windy</option>
+              <option>Extreme Heat</option><option>Extreme Cold</option><option>Snow/Ice</option>
+            </select>
+          </div>
+          <div class="form-col">
+            <label>Number of Workers on Site</label>
+            <input type="number" id="workersInput" placeholder="e.g., 25">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4. Additional Site Description <span>(optional)</span></h3>
+        <textarea id="descInput" rows="4" placeholder="Describe any specific site conditions, constraints, nearby hazards, or special circumstances..."></textarea>
+      </div>
+
+      <div id="errorBox" class="alert-error hidden"></div>
+      <div id="infoBox" class="alert-info hidden"></div>
+
+      <button class="btn-primary" id="analyzeBtn" onclick="analyze()">Identify Safety Hazards</button>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div id="resultsTab" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+// State
+let apiKey = "";
+let siteType = "";
+let selectedActivities = [];
+let results = null;
+let modelUsed = "";
+
+const SITE_TYPES = ["Residential Building","Commercial Building","Industrial Facility","Infrastructure/Bridge","Road/Highway","Renovation/Retrofit","Demolition","Underground/Tunnel"];
+const ACTIVITIES = ["Excavation & Earthwork","Concrete Pouring","Steel Erection","Scaffolding Assembly","Roofing","Electrical Installation","Plumbing & Piping","Painting & Finishing","Demolition Work","Crane Operations","Welding & Cutting","Material Handling"];
+
+// Init chips
+function initChips() {
+  const sc = document.getElementById("siteTypeChips");
+  SITE_TYPES.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = t;
+    b.onclick = () => { siteType = t; document.querySelectorAll("#siteTypeChips .chip").forEach(c => c.classList.remove("selected")); b.classList.add("selected"); };
+    sc.appendChild(b);
+  });
+  const ac = document.getElementById("activityChips");
+  ACTIVITIES.forEach(a => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = a;
+    b.onclick = () => {
+      if (selectedActivities.includes(a)) { selectedActivities = selectedActivities.filter(x => x !== a); b.classList.remove("selected"); }
+      else { selectedActivities.push(a); b.classList.add("selected"); }
+    };
+    ac.appendChild(b);
+  });
+}
+
+// Login
+async function testKey() {
+  const key = document.getElementById("apiKeyInput").value.trim();
+  const msg = document.getElementById("loginMsg");
+  if (!key) { msg.className = "alert-error"; msg.textContent = "Please enter your API key."; return; }
+  msg.className = "alert-info"; msg.textContent = "Testing...";
+  try {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + key);
+    if (res.ok) { msg.className = "alert-success"; msg.textContent = "API key is valid! Click Start Analysis."; }
+    else { const e = await res.json(); msg.className = "alert-error"; msg.textContent = "Invalid: " + (e?.error?.message || res.statusText); }
+  } catch(e) { msg.className = "alert-error"; msg.textContent = "Network error: " + e.message; }
+}
+
+function startApp() {
+  const key = document.getElementById("apiKeyInput").value.trim();
+  if (!key) return;
+  apiKey = key;
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("mainApp").classList.remove("hidden");
+  initChips();
+}
+
+// Tabs
+function showTab(tab) {
+  if (tab === "results" && !results) return;
+  document.getElementById("inputTab").classList.toggle("hidden", tab !== "input");
+  document.getElementById("resultsTab").classList.toggle("hidden", tab !== "results");
+  document.getElementById("tabInput").classList.toggle("active", tab === "input");
+  document.getElementById("tabResults").classList.toggle("active", tab === "results");
+}
+
+// Risk colors
+function riskColor(level) {
+  if (!level) return { bg: "#e5e7eb", text: "#374151", border: "#d1d5db" };
+  const l = level.toLowerCase();
+  if (l.includes("critical")) return { bg: "#fef2f2", text: "#991b1b", border: "#fca5a5" };
+  if (l.includes("high")) return { bg: "#fff7ed", text: "#9a3412", border: "#fdba74" };
+  if (l.includes("medium")) return { bg: "#fefce8", text: "#854d0e", border: "#fde047" };
+  if (l.includes("low")) return { bg: "#f0fdf4", text: "#166534", border: "#86efac" };
+  return { bg: "#f0f9ff", text: "#1e40af", border: "#93c5fd" };
+}
+function scoreColor(s) { return s >= 75 ? "#dc2626" : s >= 50 ? "#ea580c" : s >= 25 ? "#ca8a04" : "#16a34a"; }
+function scoreLabel(s) { return s >= 75 ? "CRITICAL" : s >= 50 ? "HIGH" : s >= 25 ? "MODERATE" : "LOW"; }
+
+// Analyze
+async function analyze() {
+  const errBox = document.getElementById("errorBox");
+  const infoBox = document.getElementById("infoBox");
+  const btn = document.getElementById("analyzeBtn");
+  errBox.classList.add("hidden"); infoBox.classList.add("hidden");
+
+  if (!siteType || selectedActivities.length === 0) {
+    errBox.textContent = "Please select a site type and at least one activity.";
+    errBox.classList.remove("hidden"); return;
+  }
+
+  btn.disabled = true; btn.textContent = "Analyzing Hazards with AI...";
+
+  const weather = document.getElementById("weatherSelect").value;
+  const workers = document.getElementById("workersInput").value;
+  const desc = document.getElementById("descInput").value;
+
+  const prompt = `You are a construction safety expert AI system. Analyze the following construction site scenario and identify potential safety hazards.
+
+SITE INFORMATION:
+- Site Type: ${siteType}
+- Active Construction Activities: ${selectedActivities.join(", ")}
+- Weather Condition: ${weather || "Not specified"}
+- Number of Workers on Site: ${workers || "Not specified"}
+- Additional Site Description: ${desc || "None provided"}
+
+INSTRUCTIONS:
+Identify 5-8 specific safety hazards for this scenario. For each hazard provide:
+1. Hazard name
+2. Category (OSHA Focus Four Plus: Fall, Struck-by, Electrocution, Caught-in/Between, or other)
+3. Risk level (Critical, High, Medium, or Low)
+4. OSHA standard reference (e.g., 29 CFR 1926.501)
+5. Description (2-3 sentences)
+6. Mitigation measures (2-3 actions)
+
+Respond ONLY in valid JSON, no markdown, no backticks:
+{"summary":"Brief assessment","risk_score":75,"hazards":[{"name":"Name","category":"Cat","risk_level":"High","osha_ref":"29 CFR 1926.xxx","description":"Desc","mitigation":["Act1","Act2"]}],"general_recommendations":["Rec1","Rec2","Rec3"]}`;
+
+  const models = ["gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.0-flash"];
+  let success = false;
+
+  for (const model of models) {
+    try {
+      infoBox.textContent = "Trying model: " + model + "...";
+      infoBox.classList.remove("hidden");
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 4096 } })
+      });
+
+      if (!res.ok) { const e = await res.json().catch(()=>({})); infoBox.textContent = model + ": " + (e?.error?.message || res.statusText); continue; }
+      const data = await res.json();
+      if (data.error) { infoBox.textContent = model + ": " + data.error.message; continue; }
+
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!text) continue;
+
+      results = JSON.parse(text.replace(/```json|```/g, "").trim());
+      modelUsed = model;
+      success = true;
+      break;
+    } catch(e) { infoBox.textContent = model + " failed: " + e.message; }
+  }
+
+  btn.disabled = false; btn.textContent = "Identify Safety Hazards";
+  infoBox.classList.add("hidden");
+
+  if (success) { renderResults(); }
+  else { errBox.textContent = "All models failed. Check your API key and try again."; errBox.classList.remove("hidden"); }
+}
+
+// Render results
+function renderResults() {
+  const r = results;
+  const sc = scoreColor(r.risk_score);
+  const weather = document.getElementById("weatherSelect").value;
+  const workers = document.getElementById("workersInput").value;
+
+  let hazardsHTML = "";
+  (r.hazards || []).forEach(h => {
+    const c = riskColor(h.risk_level);
+    const mits = (h.mitigation || []).map(m => `<div class="mitigation-item"><span class="mitigation-check">✓</span><span>${m}</span></div>`).join("");
+    hazardsHTML += `
+      <div class="hazard-card" style="background:${c.bg}; border-color:${c.border}">
+        <div class="hazard-name">${h.name}</div>
+        <div class="hazard-badges">
+          <span class="badge badge-risk" style="background:${c.text}">${h.risk_level}</span>
+          <span class="badge badge-cat">${h.category}</span>
+          <span class="badge badge-cat">${h.osha_ref}</span>
+        </div>
+        <p class="hazard-desc">${h.description}</p>
+        <div class="mitigation-title">Mitigation Measures:</div>
+        ${mits}
+      </div>`;
+  });
+
+  let distHTML = "";
+  ["Critical","High","Medium","Low"].forEach(level => {
+    const count = (r.hazards || []).filter(h => h.risk_level?.toLowerCase() === level.toLowerCase()).length;
+    const c = riskColor(level);
+    distHTML += `<div class="dist-box" style="background:${c.bg}; border-color:${c.border}"><div class="dist-num" style="color:${c.text}">${count}</div><div class="dist-label" style="color:${c.text}">${level}</div></div>`;
+  });
+
+  let recsHTML = "";
+  (r.general_recommendations || []).forEach((rec, i) => {
+    recsHTML += `<div class="rec-item"><span class="rec-num">${i+1}</span><span class="rec-text">${rec}</span></div>`;
+  });
+
+  document.getElementById("resultsTab").innerHTML = `
+    <div class="card">
+      <div class="summary-row">
+        <div style="flex:0 0 auto; text-align:center">
+          <div class="summary-label">Risk Score</div>
+          <div class="risk-circle" style="color:${sc}; border-color:${sc}">${r.risk_score}</div>
+          <div class="summary-level" style="color:${sc}">${scoreLabel(r.risk_score)}</div>
+        </div>
+        <div style="flex:1; min-width:200px">
+          <h3 style="margin-bottom:8px; font-size:16px">Safety Assessment Summary</h3>
+          <p style="font-size:14px; color:#475569; line-height:1.6">${r.summary}</p>
+          <div class="tags">
+            <span class="tag">${siteType}</span>
+            <span class="tag">${workers || "N/A"} workers</span>
+            <span class="tag">${weather || "N/A"}</span>
+            <span class="tag">${(r.hazards||[]).length} hazards</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Hazard Risk Distribution</h3>
+      <div class="dist-grid">${distHTML}</div>
+    </div>
+
+    <div class="card">
+      <h3>Identified Hazards</h3>
+      ${hazardsHTML}
+    </div>
+
+    <div class="card">
+      <h3>General Safety Recommendations</h3>
+      ${recsHTML}
+    </div>
+
+    <div class="footer-info">
+      Generated by Google Gemini (${modelUsed}) | Site: ${siteType} | Activities: ${selectedActivities.length} | ${new Date().toLocaleString()}
+    </div>
+
+    <button class="btn-secondary" onclick="showTab('input')">Modify Parameters & Re-analyze</button>
+  `;
+
+  document.getElementById("tabResults").classList.remove("disabled");
+  showTab("results");
+}
+</script>
+</body>
+</html>
